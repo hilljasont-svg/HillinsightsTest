@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Workspace | Hill Insights</title>
+<link rel="stylesheet" href="/styles.css?v=20260813i">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap">
+<style>
+[hidden]{display:none!important}body{background:var(--warm);font-size:16px;line-height:1.5}
+header{background:white;border-bottom:1px solid var(--line)}.container{width:min(94%,1200px)}
+.flex,nav,.row{display:flex;align-items:center;gap:14px}.flex{justify-content:space-between;flex-wrap:wrap}
+header .flex{min-height:90px;padding:12px 0}.brand-logo{width:235px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;font-weight:600;padding:10px;color:var(--accent-dark)}
+button:hover,button.active{background:var(--warm);box-shadow:inset 0 -3px var(--accent)}
+.primary{background:var(--accent-dark);color:white;border-radius:7px;padding:13px 23px}
+.primary:hover{background:var(--ink)}button:disabled{opacity:.6;cursor:wait}
+main{padding:42px 0}h1,h2,h3{font:700 clamp(35px,4vw,54px)/1.1 'Cormorant Garamond',Georgia,serif;letter-spacing:-.02em}
+h2{font-size:34px}h3{font-size:28px}small,.eyebrow{font-size:14px;color:var(--slate)}
+.eyebrow{text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:var(--accent-dark);margin-bottom:10px}
+.card,dialog{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#gate,dialog{width:min(94%,540px);margin:6vh auto;padding:30px;overflow:auto;color:var(--ink)}
+dialog::backdrop{background:#172f42aa}input:not([type=checkbox]),textarea{display:block;width:100%;border:1px solid #a5b1b6;padding:11px;border-radius:6px;background:white;margin:6px 0 14px}
+textarea{min-height:115px;resize:vertical}label{display:block;font-size:15px;font-weight:600}
+#gate p,dialog p{margin:16px 0}.grid{display:grid;grid-template-columns:1.8fr 1fr;gap:26px;margin:28px 0;align-items:start}
+.row{padding:19px 23px;border-top:1px solid var(--line)}.row:first-child{border:0}.row.selected{background:#fbf5ec;box-shadow:inset 4px 0 var(--accent)}
+.row input{width:23px;height:23px;accent-color:var(--accent-dark);flex-shrink:0}
+.task{text-align:left;flex:1;color:var(--ink);padding:0;min-width:0;overflow-wrap:anywhere;font-size:18px}
+.task small{display:block;font-weight:400;margin-top:4px;white-space:pre-wrap}
+.done strong{text-decoration:line-through;color:var(--soft)}.pad{padding:24px}
+aside{background:#132f47;color:white;border-radius:16px;padding:30px;overflow-wrap:anywhere}
+aside .eyebrow{color:#efb585}aside .primary{background:#ab5124;width:100%}aside button{color:white}
+aside p{color:#f0f3f6;white-space:pre-wrap;margin:14px 0}aside button:hover{background:#264660}
+#clock{font:600 64px/1.4 'Cormorant Garamond',Georgia,serif}
+progress{display:block;accent-color:var(--accent-dark);width:220px;height:10px;margin-top:8px}
+#status,#error{font-size:14px;overflow-wrap:anywhere}#error{color:#9e3820}footer{border-top:1px solid var(--line);padding:18px 0}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:15px}.row,.pad{padding:15px}.row,nav{gap:8px}.brand-logo{width:180px}main{padding:24px 0}nav{order:3;width:100%;justify-content:space-between}button{padding:9px 6px}.task{font-size:16px}#gate{margin:12px auto;padding:20px}aside{padding:22px}h2{font-size:28px}}
+</style></head><body>
+<header><div class="container flex"><a href="/"><img class="brand-logo" src="/LogoSlate.png" alt="Hill Insights"></a>
+<nav hidden id="nav"><button id="today">Today</button><button id="week">Week</button><button id="contacts">Contacts</button></nav>
+<button hidden id="lock">Lock</button></div></header>
+<main class="container">
+<form id="gate" class="card"><div class="eyebrow">Hill Insights · Workspace</div><h1 id="welcome">Daily planner</h1>
+<p id="help"></p><label>Passphrase<input required id="pass" type="password" autocomplete="current-password" minlength="12"></label>
+<label id="again">Confirm passphrase<input id="confirmPass" type="password" autocomplete="new-password"></label>
+<div id="error" role="alert"></div><button class="primary" id="enter">Open workspace</button>
+<p><small>Encrypted on this browser only. Clearing browser data removes your copy. Save a backup before switching devices. There’s no passphrase recovery or automatic sync.</small></p>
+<label>Open an encrypted backup<input type="file" id="file" accept=".json,application/json"></label><button type="button" id="cancelImport" hidden>Cancel import</button></form>
+<div id="app" hidden><div class="flex"><div><div class="eyebrow" id="date"></div><h1 id="title"></h1></div><div id="meter"><span id="count"></span><progress id="progress"></progress></div></div>
+<div class="grid"><div class="card"><div class="pad flex"><h2 id="heading"></h2><b id="total"></b></div><div id="list"></div><div class="pad flex"><button id="add"></button><button id="plan">Use 2-hour plan</button></div></div>
+<aside id="side"></aside></div>
+<footer class="flex"><div role="status" id="status"></div><button id="export">Save encrypted backup ↓</button></footer>
+<small>Device only · To move your plan, save a backup, then open it on the other device from the lock screen. Imports replace the local copy.</small></div>
+</main>
+<dialog id="edit"><form id="fields"><h2 id="editTitle"></h2><p></p>
+<label><span id="what"></span><input required maxlength="150" id="name"></label>
+<label id="duration">Minutes<input type="number" min="1" max="600" required id="mins"></label>
+<label id="when">Scheduled date<input type="date" id="day" required></label>
+<label>Notes<textarea id="note"></textarea></label>
+<div class="flex"><button type="button" id="remove">Delete</button><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></div></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), storage='hill.planner.v1', enc=new TextEncoder(), dec=new TextDecoder();
+let state,key,salt,raw,imported,view='today',date,selected,busy=false,editing,contact;
+const dayOf=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const now=()=>dayOf(new Date()), asDate=s=>new Date(s+'T12:00:00');
+const fmt=s=>asDate(s).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const uid=()=>crypto.randomUUID();
+const template=day=>[
+['Draft the LinkedIn post',35,'How does the question we ask shape what people notice? Revisit the LinkedIn conversation and compare two ways to ask about the same problem.'],
+['Outline the website article',25,'Expand the post with one Appreciative Inquiry example.'],
+['Identify two potential clients',20,'Note a recent change and who owns the decision.'],
+['Reach out to two contacts',30,'Ask each about a specific challenge at work.'],
+['Set tomorrow’s follow-ups',10,'Record the next action and date for each contact.']
+].map(([name,mins,note])=>({id:uid(),name,mins,note,day,done:false}));
+const bytes=n=>crypto.getRandomValues(new Uint8Array(n));
+async function derive(password,s){
+const material=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(data,k,s){
+const iv=bytes(12),buf=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(data)));
+return JSON.stringify({version:1,salt:[...s],iv:[...iv],data:Array.from(new Uint8Array(buf))})}
+async function openData(obj,k){
+return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(obj.iv)},k,new Uint8Array(obj.data))))}
+function gate(){
+if(raw===undefined)raw=localStorage.getItem(storage);
+const fresh=!raw&&!imported;
+$('welcome').textContent=imported?'Open backup':fresh?'Start your workspace':'Welcome back';
+$('help').textContent=imported?'Enter the backup passphrase.':fresh?'Choose a unique passphrase of at least 12 characters. Your first two-hour plan is ready.':'Enter your passphrase to unlock this device.';
+$('again').hidden=!fresh;$('pass').autocomplete=fresh?'new-password':'current-password';$('cancelImport').hidden=!imported;$('enter').textContent=imported?'Restore backup':fresh?'Create workspace':'Unlock'}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>10000000)throw Error();const obj=JSON.parse(await f.text());if(obj.version!==1||obj.salt.length!==16||obj.iv.length!==12||!Array.isArray(obj.data))throw Error();imported=obj;gate();$('error').textContent=''}catch{$('error').textContent='Choose a valid Hill Insights backup under 10 MB.'}};
+$('cancelImport').onclick=()=>location.reload();
+$('gate').onsubmit=async e=>{
+e.preventDefault();$('enter').disabled=true;$('error').textContent='';
+try{
+const obj=imported||(raw&&JSON.parse(raw));
+if(!obj&&$('pass').value!==$('confirmPass').value)throw Error('match');
+salt=obj?new Uint8Array(obj.salt):bytes(16);key=await derive($('pass').value,salt);
+date=now();state=obj?await openData(obj,key):{tasks:template(date),contacts:[]};
+if(imported&&raw&&!confirm('Replace this browser’s plan with the backup? Cancel if you need to export it first.'))return;
+if(!obj||imported){const saved=await seal(state,key,salt);if(localStorage.getItem(storage)!==raw)throw Error('changed');localStorage.setItem(storage,saved);raw=saved}
+$('gate').reset();$('gate').hidden=true;for(const id of ['app','nav','lock'])$(id).hidden=false;
+$('status').textContent='Saved on this browser only';render()
+}catch(err){$('error').textContent=err.message==='match'?'Passphrases must match.':err.message==='changed'?'Reload to see the latest changes.':'Could not open. Check your passphrase, backup and browser storage.'}
+finally{$('enter').disabled=false}};
+async function change(fn){
+if(busy){render();return}busy=true;const next=structuredClone(state);
+try{fn(next);$('status').textContent='Saving…';const saved=await seal(next,key,salt);
+if(localStorage.getItem(storage)!==raw)throw Error();
+localStorage.setItem(storage,saved);raw=saved;state=next;$('status').textContent='Saved on this browser only';$('edit').close()}
+catch{alert('Change was not saved. Check browser storage or reload if another tab changed this plan.')}
+finally{busy=false;render()}}
+function el(parent,tag,text,cls='',click){
+const item=document.createElement(tag);item.textContent=text;item.className=cls;if(click)item.onclick=click;parent.append(item);return item}
+function go(v,d=now()){view=v;date=d;selected=null;render()}
+for(const v of ['today','week','contacts'])$(v).onclick=()=>go(v);
+function editor(t){
+editing=t?.id;contact=view==='contacts';
+$('editTitle').textContent=(t?'Edit ':'Add ')+(contact?'contact':'task');
+$('what').textContent=contact?'Contact or organization':'Task';
+$('name').value=t?.name||'';$('note').value=t?.note||'';
+$('mins').value=t?.mins||15;$('day').value=t?.day||date;
+$('duration').hidden=$('when').hidden=contact;$('day').disabled=$('mins').disabled=contact;
+$('remove').hidden=!t;$('edit').showModal()}
+$('add').onclick=()=>editor();$('cancel').onclick=()=>$('edit').close();
+$('remove').onclick=()=>{if(confirm('Delete this entry?'))change(s=>{const k=contact?'contacts':'tasks';s[k]=s[k].filter(t=>t.id!==editing)})};
+$('fields').onsubmit=e=>{e.preventDefault();const name=$('name').value.trim();if(!name)return;
+change(s=>{const entries=contact?s.contacts:s.tasks;
+let item=entries.find(t=>t.id===editing);if(!item){item={id:uid(),done:false};entries.push(item)}
+item.name=name;item.note=$('note').value;
+if(!contact){if(item.mins!==Number($('mins').value)||item.day!==$('day').value){delete item.end;delete item.left}
+item.day=$('day').value;item.mins=Number($('mins').value)}})};
+$('plan').onclick=()=>change(s=>s.tasks.push(...template(date)));
+function left(t){return t.end?Math.max(0,Math.ceil((t.end-Date.now())/1000)):t.left??t.mins*60}
+function tick(){const c=$('clock');if(!c)return;const t=state.tasks.find(t=>t.id===selected);if(!t)return;
+const n=left(t);c.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+if(!n)$('start').textContent='Start again'}
+setInterval(tick,1000);
+function render(){
+const list=$('list'),side=$('side'),week=view==='week',people=view==='contacts';
+list.replaceChildren();side.replaceChildren();
+for(const v of ['today','week','contacts'])$(v).classList.toggle('active',v===view);
+$('date').textContent=people?'Business development':fmt(date);
+$('title').textContent=people?'Professional network':week?'Weekly plan':date===now()?'Today’s consulting plan':'Daily consulting plan';
+$('heading').textContent=people?'Contacts':week?'Seven days':'Daily checklist';
+$('add').textContent=people?'+ Add contact':'+ Add task';
+$('meter').hidden=people;
+const monday=asDate(date);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+const days=Array.from({length:7},(_,i)=>{let d=new Date(monday);d.setDate(d.getDate()+i);return dayOf(d)});
+const items=people?state.contacts:state.tasks.filter(t=>week?days.includes(t.day):t.day===date);
+const total=items.reduce((a,t)=>a+(t.mins||0),0),done=items.filter(t=>t.done).length;
+$('total').textContent=people?items.length:total===120?'2 hours':total+' min';
+$('progress').max=items.length||1;$('progress').value=done;$('count').textContent=done+' of '+items.length+' complete';
+$('plan').hidden=people||week||items.length>0;
+if(week){
+for(const d of days){const tasks=items.filter(t=>t.day===d);const row=el(list,'div','','row'+(d===now()?' selected':''));
+const b=el(row,'button','','task',()=>go('today',d));el(b,'strong',fmt(d));el(b,'small',tasks.length?tasks.map(t=>(t.done?'✓ ':'')+t.name).join(' · '):'Open day to plan');
+el(row,'b',tasks.reduce((a,t)=>a+t.mins,0)+' min')}
+el(side,'div','Weekly review','eyebrow');el(side,'h2',done+' tasks complete');el(side,'p','Which conversation led to a next step? Schedule that follow-up before the week ends.');
+for(const n of [-7,7])el(side,'button',n<0?'← Previous week':'Next week →','',()=>{let d=asDate(date);d.setDate(d.getDate()+n);go('week',dayOf(d))});return}
+if(!items.length)el(list,'p',people?'Add a contact and record the next conversation.':'Add a task or start with the two-hour plan.','pad');
+const current=items.find(t=>t.id===selected&&!t.done)||items.find(t=>t.end&&!t.done)||items.find(t=>!t.done);selected=current?.id;
+for(const t of items){
+const row=el(list,'div','','row'+(t===current&&!people?' selected':'')+(t.done?' done':''));
+if(!people){const cb=el(row,'input','');cb.type='checkbox';cb.checked=t.done;cb.setAttribute('aria-label','Complete '+t.name);
+cb.onchange=()=>change(s=>{const task=s.tasks.find(a=>a.id===t.id);task.done=cb.checked;delete task.end;delete task.left})}
+const b=el(row,'button','','task',()=>{if(people||t.done)editor(t);else{selected=t.id;render();if(innerWidth<=760)side.scrollIntoView({block:'nearest'})}});
+el(b,'strong',t.name);el(b,'small',t.note.length>140?t.note.slice(0,138)+'…':t.note);
+const edit=el(row,'button',people?'Edit':t.mins+' min ✎','',()=>editor(t));edit.setAttribute('aria-label','Edit '+t.name)}
+if(people){el(side,'div','Outreach','eyebrow');el(side,'h2','Keep the next step clear');el(side,'p','Record what you discussed, who will follow up, and when. Add the follow-up to your weekly plan.');return}
+if(!current){el(side,'h2',items.length?'Day complete':'Plan your day');el(side,'p','Choose a day in Week to schedule your next two hours.');el(side,'button','Open week','primary',()=>go('week',date));return}
+el(side,'div','Up next','eyebrow');el(side,'h3',current.name);el(side,'div','').id='clock';
+el(side,'button',current.end?'Pause':'Start focus session','primary',()=>change(s=>{
+const t=s.tasks.find(a=>a.id===current.id);
+if(t.end&&left(t)){t.left=left(t);delete t.end}else{
+for(const other of s.tasks)if(other.end){other.left=left(other);delete other.end}
+t.end=Date.now()+(t.left||t.mins*60)*1000;delete t.left}})).id='start';
+el(side,'button','Reset timer','',()=>change(s=>{const t=s.tasks.find(a=>a.id===current.id);delete t.end;delete t.left}));
+el(side,'button','Edit task','',()=>editor(current));
+if(current.note){el(side,'p',current.note)}tick()}
+$('lock').onclick=()=>{if(!busy)location.reload()};
+$('export').onclick=()=>{if(busy)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download='Hill-Insights-'+now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+try{gate()}catch{$('error').textContent='Enable browser storage to use this planner.';$('enter').disabled=true}
+</script></body></html>
